@@ -9,7 +9,7 @@ creating menu :
 
 from features import (add_employee, delete_employee, update_employee_single_field, view_employee, )
 
-def f_menu(access):
+def project_menu(access):
     while True:
         print("----employee management menu----")
         print("1. add employee")
@@ -21,7 +21,7 @@ def f_menu(access):
         try:
             choice = int(input("Enter your choice: "))
         except ValueError:
-            print("enter a valid choice")
+            print("enter a valid choice ---------")
             continue
 
         if choice == 1:

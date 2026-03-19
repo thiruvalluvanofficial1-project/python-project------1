@@ -1,17 +1,18 @@
-from database import database_con
-from menu import f_menu
+#from database import database_con
+from database_eg import database_con
+from menu import project_menu
 
-def p_main():
+def main_file():
     access = database_con()
 
     if access:
         print("✅ Database connected successfully")
-        f_menu(access)  # menu starts automatically
+        project_menu(access)  # menu starts automatically
     else:
         print("❌ Database connection failed")
 
 if __name__ == '__main__':
-    p_main()
+    main_file()
 
 
 

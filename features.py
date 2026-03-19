@@ -26,11 +26,13 @@ def add_employee(access):
     emp = structure(None, employee_name, employee_email, employee_salary, department_id)  # temp container
 
     link_py_db=access.cursor()  # link between py and database
-    query = """
+    query_1 = """
             INSERT INTO employees (employee_name, employee_email, employee_salary, department_id)
-            VALUES (%s, %s, %s, %s) 
+            VALUES (%s, %s, %s,%s) 
             """
-    link_py_db.execute(query, (emp.employee_name, emp.employee_email, emp.employee_salary, emp.department_id))
+
+    link_py_db.execute(query_1, (emp.employee_name, emp.employee_email, emp.employee_salary,emp.department_id))
+
     # taking data from object emp
 
     access.commit()  # saving data into database
@@ -85,7 +87,7 @@ def update_employee_single_field(access):
                 query = """
                         update employees
                         set department_id = %s
-                        where employee_id = %s \
+                        where employee_id = %s 
                         """
                 link_py_db.execute(query, (update_employee_department_id, employee_id))
                 access.commit()
@@ -153,13 +155,122 @@ def update_employee_single_field(access):
 
 
 #==============================================___view_employee___======================================================
+
 def view_employee(access):
-    link_py_db = access.cursor()
-    query = "SELECT employee_id, employee_name, employee_email, employee_salary, department_id FROM employees"
-    link_py_db.execute(query)
-    rows = link_py_db.fetchall()
-    print("Employee List:")
-    for row in rows:
-        print(row)
+    cursor = access.cursor()
+    while True:
+
+            print( """ \n
+            VIEW MENU\n
+            1. View all employees\n
+            2. View one employee (by id)\n
+            3. View employees by department name\n
+            4. exit view menu\n
+                       """)
+
+            choice = input("Enter choice: ")
+
+            # 1️ View all employees
+            if choice == "1":
+                query = """
+                               SELECT 
+                                   employees.employee_id,
+                                   employees.employee_name,
+                                   employees.employee_email,
+                                   employees.employee_salary,
+                                   department.department_name
+                               FROM employees
+                               JOIN department
+                               ON employees.department_id = department.department_id
+                           """
+                cursor.execute(query)
+                rows = cursor.fetchall()
+
+                print("\nEmployee List:\n")
+                for i in rows:
+                    print(i)
+
+            # 2️  View one employee
+            elif choice == "2":
+                emp_id = input("Enter employee id: ")
+
+                query = """
+                               SELECT 
+                                   employees.employee_id,
+                                   employees.employee_name,
+                                   employees.employee_email,
+                                   employees.employee_salary,
+                                   department.department_name
+                               FROM employees
+                               JOIN department
+                               ON employees.department_id = department.department_id
+                               WHERE employee_id = %s
+                           """
+                cursor.execute(query, (emp_id,))
+                row = cursor.fetchone()
+
+                if row:
+                    print("\nEmployee Details:\n")
+
+                    print(row)
+                else:
+                    print("Employee not found")
+
+            # 3️ View by department name
+            elif choice == "3":
+                dept_name = input("Enter department name: ").strip().upper()
+
+                query = """
+                               SELECT 
+                                   employees.employee_id,
+                                   employees.employee_name,
+                                   employees.employee_email,
+                                   employees.employee_salary,
+                                   department.department_name
+                               FROM employees
+                               JOIN department
+                               ON employees.department_id = department.department_id
+                               WHERE department.department_name = %s
+                           """
+
+                cursor.execute(query, (dept_name,))
+                rows = cursor.fetchall()
+
+                if rows:
+                    print(f"\nEmployees in {dept_name} department:\n")
+                    for i in rows:
+                        print(i)
+
+                else:
+                    print("No employees found in this department")
+
+            elif choice == "4":
+                break
+            else:
+                print("Invalid choice")
+                continue
+
+            while True:
+
+                    print("\nDo you want to view again ?")
+                    u = input("enter yes or no : ").lower().strip()
+                    if u == "yes":
+                        print("view again ")
+                        break
+                    elif u == "no":
+                        return
+                    else:
+                        print("enter a valid choice ")
+
+
+
+
+
+
+
+
+
+
+
 
 
